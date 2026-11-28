@@ -452,6 +452,14 @@ footer{background:linear-gradient(180deg,#0c0c0e,#050506)}
 <section class="content-section" id="bookingSection"><div class="wrap"><h1 class="page-h">Book your kutz</h1><p class="lead">Choose a service, a date and a time. You will sign in with Google to confirm.</p>
 <div class="book"><aside class="box"><div class="k">Appointments and walk-ins</div><p><b>Every day</b></p><div class="k">Hours</div><p><b>Mon–Sat</b> 8:00 AM – 9:00 PM<br><b>Sunday</b> 11:00 AM – 6:30 PM</p><div class="k">Grace period</div><p>Arrive within 10 minutes of your time or the slot is released.</p></aside>
 <div class="box" id="bkFormBox"><form onsubmit="submitBooking(event)">
+    <label for="name">Your name</label>
+    <input id="name" type="text" placeholder="Full name" autocomplete="name">
+    <label for="phone">Phone number</label>
+    <input id="phone" type="tel" placeholder="(876) 000-0000" autocomplete="tel">
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="you@email.com" autocomplete="email">
+    <p class="hint">No account needed. You can book as a guest.</p>
+
     <!-- Service Type (step 1) -->
     <label for="ageGroup">Service Type</label>
     <select id="ageGroup" onchange="onAgeGroupChange();">
@@ -525,6 +533,15 @@ footer{background:linear-gradient(180deg,#0c0c0e,#050506)}
     <!-- Service / Pricing Card -->
     <div id="serviceIncludesCard" style="display:none; margin-bottom:8px; border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.04);"></div>
 
+    <label style="margin-top:18px">Pick a date</label>
+    <div id="dateQuick"></div>
+    <div id="bookCal" class="cal"></div>
+    <input type="hidden" id="date">
+    <p class="hint">Greyed-out days are closed or the barber is away.</p>
+    <label>Pick a time</label>
+    <div id="timeChips" class="chips"></div>
+    <select id="selectedTime" style="display:none"><option value="">COMPLETE FORM TO SEE AVAILABLE SLOTS</option></select>
+
     <!-- Selected items summary -->
     <div id="selectionSummary" style="display:none; margin-bottom:14px; padding:10px 12px; background:#111; border:1px solid var(--accent); border-radius:6px;">
       <div id="selectionSummaryTitle" style="font-family:'Bebas Neue',cursive;letter-spacing:1.5px;font-size:13px;color:var(--accent);margin-bottom:5px;">YOUR SELECTION:</div>
@@ -533,7 +550,7 @@ footer{background:linear-gradient(180deg,#0c0c0e,#050506)}
 
     <p id="estimateTimeMessage" style="display:none;"></p>
 
-    <button type="submit" class="btn btn-red wide">Confirm booking</button><p class="hint" style="text-align:center;margin:12px 0 0">You will sign in with Google to confirm. Payment is by bank transfer afterwards.</p>
+    <button type="submit" class="btn btn-red wide">Confirm booking</button><p class="hint" style="text-align:center;margin:12px 0 0">No account needed. Payment is by bank transfer afterwards.</p>
   </form><p id="bookingMessage"></p></div></div></div></section>
 <section class="content-section" id="reviewsSection"><div class="wrap"><h1 class="page-h">Client reviews</h1><p class="lead">What clients say about their kutz.</p>
 <div id="reviewPrompt" class="box" style="display:none;margin-bottom:20px">How was your kutz? Leave us a review.</div>
@@ -1417,6 +1434,7 @@ const firebaseConfig = {
 
   function refreshScheduleUI() {
     if (typeof window.renderBarbersGrid === 'function') window.renderBarbersGrid();
+    if (typeof window.renderBookCal === 'function') window.renderBookCal();
     const m = document.getElementById('barberBookingModal');
     if (window.selectedBarber && document.getElementById('date').value && m && m.style.display === 'flex') loadAvailableSlots();
   }
@@ -1551,7 +1569,7 @@ const firebaseConfig = {
       if (snap.exists) throw new Error('SLOT_TAKEN');
       tx.set(slotRef, { barberId: b.id, date: o.date, time: o.time, duration: 30, bookingId: bookingRef.id, uid: o.user.uid, createdAt: new Date().toISOString() });
       tx.set(bookingRef, {
-        uid: o.user.uid, userEmail: o.user.email || "", bookingNumber: o.bookingNumber,
+        uid: o.user.uid, userEmail: o.email || o.user.email || "", bookingNumber: o.bookingNumber,
         name: o.name, phone: o.phone, date: o.date, time: o.time,
         service: o.services, duration: o.duration, total: o.total,
         deposit: "No", status: "Active", cancelledBy: null,
@@ -1608,7 +1626,7 @@ const firebaseConfig = {
 
     if (!window.selectedBarber) { alert('Please choose a barber first.'); return; }
 
-    createBooking({ user, bookingNumber, name, phone, date, time, services, duration, total, barber: window.selectedBarber })
+    createBooking({ user, email: (document.getElementById('email')||{}).value || "", bookingNumber, name, phone, date, time, services, duration, total, barber: window.selectedBarber })
       .then((docRef) => {
         if (!docRef) return;
 
@@ -1629,7 +1647,7 @@ const firebaseConfig = {
           body: JSON.stringify({ chat_id: telegramChatId, text: message })
         }).catch(() => {}); // Telegram failure should never block confirmation
 
-        document.querySelector("#bookingSection form").reset();
+        document.querySelector("#bkFormBox form").reset();
         clearSelections();
         document.getElementById('packageServiceWrap').style.display = 'none';
         document.getElementById('adultServiceWrap').style.display = 'none';
@@ -1854,11 +1872,11 @@ const firebaseConfig = {
               <p style="margin:4px 0; font-size:14px; color:#eceef3;"><strong>💵 Payment:</strong> <span style="color:${depositStatus ? '#5fd38a' : '#ff7676'}; font-weight:bold;">${depositStatus ? 'Confirmed' : 'Pending'}</span></p>
               ${b.total ? `<p style="margin:4px 0; font-size:14px; color:#eceef3;"><strong>💰 Total:</strong> <span style="color:#fff; font-weight:bold;">$${Number(b.total).toLocaleString()}</span></p>` : ''}
               <p style="margin:4px 0; font-size:14px; color:#eceef3;"><strong>📌 Status:</strong> <span style="color:${isCancelled ? '#e53935' : '#5fd38a'}; font-weight:bold;">${isCancelled ? `❌ Cancelled — <strong>BY ${b.cancelledBy === 'client' ? 'CLIENT' : 'ADMIN'}</strong>` : '✅ Active'}</span></p>
-              ${!isCancelled ? `
+              ${!isCancelled && hokCanCancel(b) ? `
               <button onclick="cancelUserBooking('${b.id}', '${b.bookingNumber || 'N/A'}')" style="margin-top:10px; width:100%; padding:10px; background:#e53935; color:white; border:none; border-radius:6px; cursor:pointer; font-family:'Barlow',sans-serif; font-weight:700; font-size:14px; letter-spacing:0.5px; transition:background 0.2s;" onmouseover="this.style.background='#c62828'" onmouseout="this.style.background='#e53935'">
                 ✕ CANCEL BOOKING
               </button>` : `
-              <p style="margin-top:10px; text-align:center; font-size:13px; color:#e53935; font-style:italic;">This booking has been cancelled.</p>
+              <p style="margin-top:10px; text-align:center; font-size:13px; color:#e53935; font-style:italic;">${isCancelled ? 'This booking has been cancelled.' : (b.status === 'Completed' || b.status === 'No-show' ? '' : 'Too late to cancel online (within 2 hours). Please call us.')}</p>
               `}
             </div>
           `;
@@ -1883,18 +1901,25 @@ const firebaseConfig = {
   }
 
   // ========== CANCEL USER BOOKING ==========
+  function hokCanCancel(b) {
+    if (!b || b.status === 'Cancelled' || b.status === 'Completed' || b.status === 'No-show') return false;
+    if (!b.date || !b.time) return true;
+    const m = convertToMinutes(normalizeTimeStr(b.time));
+    const t = new Date(b.date + 'T00:00:00'); t.setMinutes(m);
+    return (t - new Date()) / 36e5 >= 2;
+  }
   function cancelUserBooking(bookingId, bookingNumber) {
     const user = firebase.auth().currentUser;
     if (!user) { googleSignIn(); return; }
 
     Swal.fire({
       title: 'Want to Cancel?',
-      html: `<p style="font-family:'Barlow',sans-serif; color:#b8bbc6; font-size:15px;">We'd prefer you call us to cancel <strong>Booking #${bookingNumber}</strong>:<br><br><a href="tel:+18762086156" style="font-size:20px; font-weight:700; color:#c1272d; text-decoration:none;">📞 +1 (876) 208-6156</a><br><br>Or you can still cancel below.</p>`,
+      html: `<p style="font-family:'Barlow',sans-serif; color:#b8bbc6; font-size:15px;">Cancel <strong>Booking #${bookingNumber}</strong>? Bookings can be cancelled online up to 2 hours before the appointment. The time slot will reopen for others.</p>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#e53935',
       cancelButtonColor: '#888',
-      confirmButtonText: 'Cancel Booking Anyway',
+      confirmButtonText: 'Yes, cancel',
       cancelButtonText: 'Keep Booking',
       reverseButtons: true
     }).then((result) => {
@@ -2036,7 +2061,12 @@ dq.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;d
 /* sign in inline, then confirm; guard double taps */
 const _sb=submitBooking;
 window.submitBooking=async function(ev){ev.preventDefault();const btn=ev.target.querySelector('[type=submit]');
-if(!firebase.auth().currentUser){try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await firebase.auth().signInWithPopup(p)}catch(e){if(e.code!=='auth/popup-closed-by-user')alert('Sign-in failed. Please try again.');return}}
+const nmv=document.getElementById('name').value.trim(),phv=document.getElementById('phone').value.replace(/\D/g,''),emv=document.getElementById('email').value.trim();
+if(!nmv){alert('Please enter your name.');document.getElementById('name').focus();return}
+if(phv.length<10){alert('Please enter a valid phone number.');document.getElementById('phone').focus();return}
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emv)){alert('Please enter a valid email address.');document.getElementById('email').focus();return}
+if(!document.getElementById('date').value){alert('Please pick a date.');return}
+if(!firebase.auth().currentUser){try{await firebase.auth().signInAnonymously()}catch(e1){try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await firebase.auth().signInWithPopup(p)}catch(e){if(e.code!=='auth/popup-closed-by-user')alert('Could not start your booking. Please try again.');return}}}
 if(!sel.value){alert('Please choose a time slot.');return}
 btn.disabled=true;btn.textContent='Confirming…';setTimeout(()=>{btn.disabled=false;btn.textContent='Confirm booking'},4500);_sb(ev)};
 /* remember details */
@@ -2125,6 +2155,47 @@ draw();setInterval(draw,36e5);
 /* Paste your Facebook page link here and the Facebook icon will appear in the footer */
 const FB_URL='';
 (function(){const a=document.getElementById('fbLink');if(a&&FB_URL){a.href=FB_URL;a.hidden=false}})();
+</script>
+
+<script>
+/* Booking calendar: tap a day to pick it. Greys out past days, closed days, vacations and full-day blocks. */
+(function(){
+const wrap=document.getElementById('bookCal'),di=document.getElementById('date');if(!wrap||!di)return;
+let month=null;
+const ls=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const bounds=()=>{const n=new Date();return{min:new Date(n.getFullYear(),n.getMonth(),1),max:new Date(n.getFullYear(),n.getMonth()+2,1)}};
+function dayClosed(ds){
+ const b=window.selectedBarber&&window.selectedBarber.id;
+ const name=new Date(ds+'T12:00:00').toLocaleDateString('en-US',{weekday:'long'});
+ if(b){
+  if(hokVacations.some(v=>(v.barberId===b||v.barberId==='global')&&v.start<=ds&&v.end>=ds))return true;
+  if(hokUnavailable.some(u=>u.date===ds&&u.allDay&&(!u.barberId||u.barberId==='global'||u.barberId===b)))return true;
+  if(hokHourOverrides.some(o=>o.barberId===b&&o.date===ds))return false;
+ }
+ return !businessHours[name];
+}
+function render(){
+ if(!month){const n=new Date();month=new Date(n.getFullYear(),n.getMonth(),1)}
+ const {min,max}=bounds(),y=month.getFullYear(),mo=month.getMonth(),today=ls(new Date()),sel=di.value;
+ const start=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate();
+ let h='<div class="cal-h"><button type="button" class="cal-n" data-s="-1"'+(month<=min?' disabled':'')+'>‹</button><b>'+month.toLocaleString('en-US',{month:'long',year:'numeric'})+'</b><button type="button" class="cal-n" data-s="1"'+(month>=max?' disabled':'')+'>›</button></div><div class="cal-g">';
+ ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(w=>h+='<div class="cal-w">'+w+'</div>');
+ for(let i=0;i<start;i++)h+='<div></div>';
+ for(let d=1;d<=days;d++){const ds=ls(new Date(y,mo,d)),off=ds<today||dayClosed(ds);
+  h+='<button type="button" class="cal-d'+(ds===today?' today':'')+(ds===sel?' on':'')+'" data-d="'+ds+'"'+(off?' disabled':'')+'>'+d+'</button>'}
+ wrap.innerHTML=h+'</div>';
+}
+wrap.addEventListener('click',e=>{
+ const n=e.target.closest('.cal-n');if(n){month=new Date(month.getFullYear(),month.getMonth()+Number(n.dataset.s),1);render();return}
+ const d=e.target.closest('.cal-d');if(!d||d.disabled)return;
+ di.value=d.dataset.d;di.dispatchEvent(new Event('change'));render();loadAvailableSlots();
+});
+di.addEventListener('change',()=>loadAvailableSlots());
+di.form.addEventListener('reset',()=>setTimeout(render));
+window.renderBookCal=render;
+const _ob=window.openBarber;window.openBarber=function(id){_ob(id);di.value='';const n=new Date();month=new Date(n.getFullYear(),n.getMonth(),1);render()};
+render();
+})();
 </script>
 </body>
 </html>

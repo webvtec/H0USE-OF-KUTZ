@@ -711,7 +711,10 @@
         <input type="radio" name="statusChoice" value="Completed"> ✅ Completed
       </label>
       <label style="display:block; text-align:left; margin:10px 0; font-weight:normal; text-transform:none; letter-spacing:0;">
-        <input type="radio" name="statusChoice" value="Not Completed"> ❌ Not Completed
+        <input type="radio" name="statusChoice" value="No-show"> 🚫 No-show
+      </label>
+      <label style="display:block; text-align:left; margin:10px 0; font-weight:normal; text-transform:none; letter-spacing:0;">
+        <input type="radio" name="statusChoice" value="Active"> 🔄 Active (reset)
       </label>
       <div style="margin-top:20px; display:flex; gap:10px; justify-content:center;">
         <button onclick="closeStatusModal()" style="background:#ccc; color:#333; border:none; padding:8px 16px; border-radius:6px; margin-bottom:0;">Cancel</button>
@@ -1079,7 +1082,7 @@
       let mine = visibleBookings();
       if(role === 'admin' && resBarberFilter) mine = mine.filter(b => b.barberId === resBarberFilter);
       const term = (document.getElementById('reservationSearch').value || '').toLowerCase().trim();
-      if(term) mine = mine.filter(b => (b.name||'').toLowerCase().includes(term) || (b.phone||'').toLowerCase().includes(term) || (b.bookingNumber||'').toLowerCase().includes(term));
+      if(term) mine = mine.filter(b => (b.name||'').toLowerCase().includes(term) || (b.phone||'').toLowerCase().includes(term) || (b.bookingNumber||'').toLowerCase().includes(term) || (b.userEmail||'').toLowerCase().includes(term));
 
       const todayS = localStr(new Date());
       const tm = new Date(); tm.setDate(tm.getDate() + 1);
@@ -1108,7 +1111,7 @@
     function bookingCard(b, group, badgeClass){
       const cancelled = b.status === 'Cancelled';
       const st = b.status || 'Not Set';
-      const stCls = st === 'Completed' ? 'status-completed' : (st === 'Cancelled' || st === 'Not Completed') ? 'status-not' : 'status-none';
+      const stCls = st === 'Completed' ? 'status-completed' : (st === 'Cancelled' || st === 'Not Completed' || st === 'No-show') ? 'status-not' : 'status-none';
       const canStatus = !cancelled && b.date <= localStr(new Date());
       return `
         <div class="reservation-card" data-id="${b.id}" style="${cancelled ? 'opacity:.7;border-left:4px solid #e53935;' : ''}">
@@ -1121,6 +1124,7 @@
           </div>
           <p style="font-size:14px;margin:4px 0;"><strong>Booking #:</strong> ${esc(b.bookingNumber || 'N/A')}${b.manualEntry ? ' <em style="color:#888;">(added by staff)</em>' : ''}</p>
           <p style="font-size:14px;margin:4px 0;"><strong>Phone:</strong> ${esc(b.phone)}</p>
+          ${b.userEmail ? `<p style="font-size:14px;margin:4px 0;"><strong>Email:</strong> ${esc(b.userEmail)}</p>` : ''}
           <p style="font-size:14px;margin:4px 0;"><strong>Date:</strong> ${fmtDate(b.date)}</p>
           <p style="font-size:14px;margin:4px 0;"><strong>Time:</strong> ${esc(b.time)}</p>
           <p style="font-size:14px;margin:4px 0;"><strong>Service:</strong> ${esc(b.service)}</p>
@@ -1273,6 +1277,7 @@
       openAM('Add Reservation', `
         <label for="arName">Client name</label><input type="text" id="arName" placeholder="Full name">
         <label for="arPhone">Phone number</label><input type="text" id="arPhone" placeholder="(876) 123-4567">
+        <label for="arEmail">Email (optional)</label><input type="email" id="arEmail" placeholder="client@email.com">
         ${barberField}
         <label for="arService">Service</label>
         <select id="arService" onchange="onArServiceChange()"><option value="">— Select a service —</option>${svcOpts}</select>
@@ -1325,7 +1330,7 @@
           const bref = db.collection('bookings').doc();
           tx.set(slotRef, { barberId, date, time, duration: SLOT_MINUTES, bookingId: bref.id, uid: null, createdBy: role, createdAt: new Date().toISOString() });
           tx.set(bref, {
-            uid: null, userEmail: '', manualEntry: true, createdBy: role, bookingNumber, name, phone, date, time,
+            uid: null, userEmail: (document.getElementById('arEmail').value || '').trim(), isGuest: true, manualEntry: true, createdBy: role, bookingNumber, name, phone, date, time,
             service, duration: SLOT_MINUTES, total, deposit:'No', status:'Active', cancelledBy:null,
             barberId, barber: barberName(barberId), timestamp: firebase.firestore.FieldValue.serverTimestamp()
           });
@@ -1480,15 +1485,15 @@
     function renderClients(){
       const map = {};
       bookings.forEach(b => {
-        const key = b.uid || ('p:' + (b.phone || b.name));
-        if(!map[key]) map[key] = { name:b.name || '—', phone:b.phone || '', count:0, spent:0 };
+        const key = b.phone ? ('p:' + String(b.phone).replace(/\D/g,'')) : (b.uid || ('n:' + b.name));
+        if(!map[key]) map[key] = { name:b.name || '—', phone:b.phone || '', email:'', count:0, spent:0 };
         map[key].count++;
         if(b.status !== 'Cancelled') map[key].spent += Number(b.total) || 0;
-        if(b.name) map[key].name = b.name; if(b.phone) map[key].phone = b.phone;
+        if(b.name) map[key].name = b.name; if(b.phone) map[key].phone = b.phone; if(b.userEmail) map[key].email = b.userEmail;
       });
       const rows = Object.values(map).sort((a,b) => b.count - a.count || b.spent - a.spent);
       document.getElementById('clientsList').innerHTML = rows.length
-        ? `<table><thead><tr><th>Name</th><th>Phone</th><th>Bookings</th><th>Total Spent</th></tr></thead><tbody>${rows.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${c.count}</td><td>${fmtMoney(c.spent)}</td></tr>`).join('')}</tbody></table>`
+        ? `<table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Bookings</th><th>Total Spent</th></tr></thead><tbody>${rows.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.email)}</td><td>${c.count}</td><td>${fmtMoney(c.spent)}</td></tr>`).join('')}</tbody></table>`
         : '<p class="hint" style="text-align:center;">No clients yet.</p>';
     }
 
