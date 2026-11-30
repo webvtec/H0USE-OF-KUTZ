@@ -383,6 +383,26 @@ footer{background:linear-gradient(180deg,#0c0c0e,#050506)}
 .cal-d.today{border-color:rgba(217,42,55,.65)}
 .cal-d.on{background:linear-gradient(180deg,#e2323f,#9c1019);border-color:rgba(255,255,255,.4)}
 .hrs-banner{width:100%;padding:7px 12px;background:rgba(217,42,55,.12);border-bottom:1px solid rgba(217,42,55,.25);color:#ff8d96;font:600 10px 'Barlow';letter-spacing:.14em;text-transform:uppercase;text-align:center}
+
+/* selection summary scrolls with the modal instead of floating over it */
+#selectionSummary{position:static!important;bottom:auto!important;box-shadow:none!important;margin:14px 0!important}
+
+/* compact booking calendar */
+.cal{max-width:310px;margin:8px auto 0;padding:8px 10px}
+.cal-h{margin-bottom:6px}.cal-h b{font-size:12px;letter-spacing:.1em}
+.cal-n{width:28px;height:28px;font-size:16px}
+.cal-g{gap:3px}.cal-w{padding:2px 0;font-size:9px}
+.cal-d{aspect-ratio:auto;height:32px;font-size:12px}
+
+/* auth + profile modals (same flow as Stunna's) */
+.auth-tabs{display:flex;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.auth-tabs button{flex:1;padding:12px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--dim);font:600 12px 'Barlow',sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.auth-tabs button.on{color:#fff;border-bottom-color:var(--accent)}
+.auth-div{display:flex;align-items:center;gap:12px;margin:18px 0;color:#7f8290;font-size:11px;letter-spacing:.2em}
+.auth-div::before,.auth-div::after{content:"";flex:1;height:1px;background:var(--line)}
+.forgot{background:none;border:0;color:#ff9aa2;font:500 12px 'Barlow',sans-serif;cursor:pointer;padding:0;margin:8px 0 0}
+.prof-av{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px;border:3px solid rgba(217,42,55,.65);cursor:pointer;background:#111}
+.mbox .sub{text-align:center;font-size:13px;margin:0 0 16px}
 </style>
 </head>
 <body>
@@ -392,9 +412,9 @@ footer{background:linear-gradient(180deg,#0c0c0e,#050506)}
 <nav class="links" aria-label="Main"><a onclick="jump('sec-services')">Services</a><a onclick="go('gallerySection')">Gallery</a><a onclick="go('reviewsSection')">Reviews</a><a onclick="jump('contact')">Contact</a></nav>
 <button class="menu-button" aria-label="Open menu" onclick="toggleMenu()"><span></span><span></span><span></span></button></header>
 <aside class="menu" id="menu" aria-label="Menu">
-<a onclick="go('bookingSection')" style="color:#fff;font-weight:600">Book now</a><a onclick="go('homeSection')">Home</a><a onclick="go('walkInPriceSection')">Price list</a><a onclick="go('gallerySection')">Gallery</a><a onclick="go('reviewsSection')">Reviews</a><a onclick="go('aboutUsSection')">Services</a>
+<a onclick="go('homeSection')">Home</a><a onclick="go('bookingSection')" style="color:#fff;font-weight:600">Book now</a><a onclick="go('walkInPriceSection')">Price list</a><a onclick="go('gallerySection')">Gallery</a><a onclick="go('reviewsSection')">Reviews</a><a onclick="go('aboutUsSection')">Services</a>
 <h4>Hours</h4><p>Mon–Sat: 8:00 AM – 9:00 PM</p><p>Sunday: 11:00 AM – 6:30 PM</p>
-<a class="acct" onclick="showUserBookings(); closeMenu();">My bookings</a><a class="acct" onclick="showPaymentInfo(); closeMenu();">Payment info</a><a class="acct" id="authMenuBtn" onclick="handleAuthButtonClick(); closeMenu();">Log in</a><a class="acct admin-button" href="dashboard.html">Staff login</a>
+<a class="acct" id="myProfileBtn" style="display:none" onclick="openProfileModal(); closeMenu();">My profile</a><a class="acct" onclick="showUserBookings(); closeMenu();">My bookings</a><a class="acct" onclick="showPaymentInfo(); closeMenu();">Payment info</a><a class="acct admin-button" id="staffMenuBtn" style="display:none" href="dashboard.html">Staff dashboard</a><a class="acct" id="authMenuBtn" onclick="handleAuthButtonClick(); closeMenu();">Log in</a>
 <div style="margin-top:20px"><div style="display:flex; justify-content:center; gap:28px; margin-top:18px;">
     <a href="https://www.instagram.com/barbalario?igsh=MWtka3oxa3V1eGZ5ZA==" style="display:inline-block;" target="_blank">
       <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24">
@@ -550,7 +570,7 @@ footer{background:linear-gradient(180deg,#0c0c0e,#050506)}
 
     <p id="estimateTimeMessage" style="display:none;"></p>
 
-    <button type="submit" class="btn btn-red wide">Confirm booking</button><p class="hint" style="text-align:center;margin:12px 0 0">No account needed. Payment is by bank transfer afterwards.</p>
+    <button type="submit" class="btn btn-red wide">Confirm booking</button>
   </form><p id="bookingMessage"></p></div></div></div></section>
 <section class="content-section" id="reviewsSection"><div class="wrap"><h1 class="page-h">Client reviews</h1><p class="lead">What clients say about their kutz.</p>
 <div id="reviewPrompt" class="box" style="display:none;margin-bottom:20px">How was your kutz? Leave us a review.</div>
@@ -564,6 +584,15 @@ footer{background:linear-gradient(180deg,#0c0c0e,#050506)}
 <a class="wvbar" href="https://webvtec.com" target="_blank" rel="noopener">Click to request your own website &nbsp;·&nbsp; <b>webvtec.com</b></a>
 <div id="bookingModal" class="modal" style="display:none"><div class="mbox clear"><h3 id="bookingModalTitle">Booking confirmation</h3><p id="bookingModalContent"></p></div></div>
 <div id="myBookingsModal" class="modal" style="display:none"><div class="mbox" id="myBookingsBox"><button class="x" aria-label="Close" onclick="closeMyBookings()">✕</button><h3>My last 5 bookings</h3><div id="myBookingsContent"></div></div></div>
+<div id="authModal" class="modal" style="display:none"><div class="mbox"><button class="x" aria-label="Close" onclick="closeAuth()">✕</button><h3>Welcome</h3><p class="sub">Optional. Create an account to save your info and see your bookings. You can also book as a guest.</p>
+<div class="auth-tabs"><button class="on" onclick="authTab('login',this)">Sign in</button><button onclick="authTab('signup',this)">Create account</button></div>
+<div id="authLogin"><label for="loginEmail">Email</label><input type="email" id="loginEmail" placeholder="you@email.com" autocomplete="username"><label for="loginPass">Password</label><input type="password" id="loginPass" placeholder="Your password" autocomplete="current-password"><button type="button" class="forgot" onclick="forgotPassword()">Forgot password?</button><button type="button" class="btn btn-red wide" onclick="emailLogin()">Sign in</button></div>
+<div id="authSignup" style="display:none"><label for="signupName">Display name</label><input type="text" id="signupName" placeholder="Your name" autocomplete="name"><label for="signupEmail">Email</label><input type="email" id="signupEmail" placeholder="you@email.com" autocomplete="email"><label for="signupPass">Password</label><input type="password" id="signupPass" placeholder="Min 6 characters" autocomplete="new-password"><label for="signupPass2">Confirm password</label><input type="password" id="signupPass2" placeholder="Confirm password" autocomplete="new-password"><button type="button" class="btn btn-red wide" onclick="emailSignup()">Create account</button></div>
+<div class="auth-div">OR</div><button type="button" class="gbtn" onclick="googleProviderSignIn()">Continue with Google</button></div></div>
+<div id="profileModal" class="modal" style="display:none"><div class="mbox"><button class="x" aria-label="Close" onclick="closeProfile()">✕</button><h3>My profile</h3>
+<img id="profAvatar" class="prof-av" alt="Profile" onclick="document.getElementById('profPhotoFile').click()"><p class="sub" style="margin-top:0">Click the photo to change it</p><input type="file" id="profPhotoFile" accept="image/*" style="display:none">
+<label for="profName">Display name</label><input type="text" id="profName" placeholder="Your name"><label for="profPhone">Phone</label><input type="tel" id="profPhone" placeholder="(876) 000-0000" maxlength="14"><label for="profEmail">Email</label><input type="email" id="profEmail" disabled style="opacity:.6">
+<button type="button" class="btn btn-red wide" onclick="saveProfile()">Save profile</button></div></div>
 <div id="paymentInfoModal" class="modal" style="display:none"><div class="mbox" id="paymentInfoBox"><button class="x" aria-label="Close" onclick="closePaymentInfo()">✕</button><h3>Payment info</h3><p><b>Bank:</b> Scotiabank</p><p><b>First name:</b> RICHARD</p><p><b>Last name:</b> CUNNINGHAM</p><p><b>Branch/Transit:</b> 95505</p><p><b>Account type:</b> CHEQUING</p><p><b>Account number:</b> 95505 000305129 <button class="copy" onclick="copyAcct(this)">Copy</button></p><p><b>Currency:</b> JMD</p></div></div>
 
 <script>
@@ -611,14 +640,20 @@ const firebaseConfig = {
 
   function handleAuthButtonClick() {
     const user = firebase.auth().currentUser;
-    if (user) {
+    if (user && !user.isAnonymous) {
       logoutUser();
     } else {
-      googleSignIn();
+      openAuthModal();
     }
   }
 
-  function updateAuthButton(user){const b=document.getElementById('authMenuBtn');if(!b)return;b.textContent=user?'Log out':'Log in';b.classList.toggle('on',!!user);}
+  function updateAuthButton(user){
+    const real = !!user && !user.isAnonymous;
+    const b = document.getElementById('authMenuBtn');
+    if (b) { b.textContent = real ? 'Log out' : 'Log in'; b.classList.toggle('on', real); }
+    const p = document.getElementById('myProfileBtn'); if (p) p.style.display = real ? 'block' : 'none';
+    const s = document.getElementById('staffMenuBtn'); if (s) s.style.display = (real && user.uid === ADMIN_UID) ? 'block' : 'none';
+  }
 
   // ========== MENU ==========
   function toggleMenu() {
@@ -2098,7 +2133,8 @@ const OWNER_FALLBACK={id:OWNER_BARBER_ID,name:'House of Kutz',specialty:'Fades �
 const grid=document.getElementById('barbersGrid'),modal=document.getElementById('barberBookingModal'),body=document.getElementById('bbBody');
 const SH='<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#0b0b0d" stroke-width="2"/></svg>';
 const isOwner=b=>b.id===OWNER_BARBER_ID||b.uid===ADMIN_UID;
-const list=()=>{const l=hokBarbers.slice();if(!l.some(isOwner))l.unshift(OWNER_FALLBACK);return l.sort((a,b)=>(isOwner(a)?0:1)-(isOwner(b)?0:1))};
+/* single-barber shop: only the owner (ADMIN_UID) is ever listed */
+const list=()=>[hokBarbers.find(isOwner)||OWNER_FALLBACK];
 const pic=b=>b.photoURL||b.photo||LOGO;
 const today=()=>new Date().toLocaleDateString('en-CA');
 const vacNow=id=>{const t=today();return hokVacations.find(v=>(v.barberId===id||v.barberId==='global')&&v.start<=t&&v.end>=t)};
@@ -2113,7 +2149,7 @@ function hoursBanner(id){
  return '<div class="hrs-banner">'+(early&&late?'Extended today: '+f12(ov.open)+' – '+f12(ov.close):late?'Working late today until '+f12(ov.close):'Starting early today at '+f12(ov.open))+'</div>'}
 function render(){grid.innerHTML=list().map(b=>'<div class="barber-profile"><div class="certified-badge">'+SH+'Licensed Professional</div>'+hoursBanner(b.id)+'<img class="barber-avatar" src="'+esc(pic(b))+'" alt="'+esc(b.name)+'" loading="lazy"><h3>'+esc(b.name)+'</h3>'+vacHtml(b.id)+'<button class="btn-book" onclick="openBarber(\''+esc(b.id)+'\')">Book now</button></div>').join('')}
 window.renderBarbersGrid=render;render();
-db.collection('barbers').where('active','==',true).onSnapshot(q=>{hokBarbers=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.name);render()},()=>render());
+db.collection('barbers').doc(OWNER_BARBER_ID).onSnapshot(d=>{hokBarbers=d.exists&&d.data().name?[{id:d.id,...d.data()}]:[];render()},()=>render());
 body.appendChild(document.getElementById('bkFormBox'));
 window.bookPackage=function(p){
  if(modal.style.display!=='flex'){showSection('bookingSection');return}
@@ -2195,6 +2231,57 @@ di.form.addEventListener('reset',()=>setTimeout(render));
 window.renderBookCal=render;
 const _ob=window.openBarber;window.openBarber=function(id){_ob(id);di.value='';const n=new Date();month=new Date(n.getFullYear(),n.getMonth(),1);render()};
 render();
+})();
+</script>
+<script>
+/* Sign in, create account and profile: same flow as Stunna's */
+(function(){
+const $=id=>document.getElementById(id);
+const auth=()=>firebase.auth();
+const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},st=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+window.googleSignIn=function(){openAuthModal()};
+window.openAuthModal=function(){$('authModal').style.display='flex'};
+window.closeAuth=function(){$('authModal').style.display='none'};
+window.authTab=function(t,b){document.querySelectorAll('.auth-tabs button').forEach(x=>x.classList.toggle('on',x===b));$('authLogin').style.display=t==='login'?'block':'none';$('authSignup').style.display=t==='signup'?'block':'none'};
+window.emailLogin=async function(){const e=$('loginEmail').value.trim(),p=$('loginPass').value;if(!e){$('loginEmail').focus();return}if(!p){$('loginPass').focus();return}
+ try{await auth().signInWithEmailAndPassword(e,p)}catch(x){alert(x.message)}};
+window.emailSignup=async function(){const n=$('signupName').value.trim(),e=$('signupEmail').value.trim(),p=$('signupPass').value,p2=$('signupPass2').value;
+ if(!n){$('signupName').focus();return}if(!e){$('signupEmail').focus();return}if(!p){$('signupPass').focus();return}
+ if(p!==p2){alert("Passwords don't match.");return}if(p.length<6){alert('Password must be at least 6 characters.');return}
+ try{const c=await auth().createUserWithEmailAndPassword(e,p);await c.user.updateProfile({displayName:n});try{await c.user.sendEmailVerification()}catch(_){}st('hk_n',n);alert('Account created! Check your email to verify.')}catch(x){alert(x.message)}};
+window.googleProviderSignIn=async function(){try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await auth().signInWithPopup(p)}catch(x){if(x.code!=='auth/popup-closed-by-user')alert(x.message)}};
+window.forgotPassword=async function(){const e=$('loginEmail').value.trim();if(!e){alert('Type your email above first, then tap Forgot password.');return}
+ try{await auth().sendPasswordResetEmail(e);alert('Reset link sent. Check your inbox.')}catch(x){alert(x.message)}};
+auth().onAuthStateChanged(u=>{if(u&&!u.isAnonymous)closeAuth()});
+
+/* profile */
+const ownerDoc=()=>hokBarbers.find(b=>b.id===OWNER_BARBER_ID||b.uid===ADMIN_UID);
+const initialAv=n=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect fill='#b0141f' width='100' height='100'/><text x='50' y='64' text-anchor='middle' fill='white' font-size='44' font-family='Arial'>"+((n||'?')[0]||'?').toUpperCase()+"</text></svg>");
+window.closeProfile=function(){$('profileModal').style.display='none'};
+window.openProfileModal=async function(){
+ const u=auth().currentUser;if(!u||u.isAnonymous){openAuthModal();return}
+ let name=u.displayName||g('hk_n'),phone=g('hk_p'),photo=u.photoURL||'';
+ try{const s=await db.collection('users').doc(u.uid).get();if(s.exists){const d=s.data();name=d.displayName||name;phone=d.phone||phone;photo=d.photoURL||photo}}catch(e){}
+ if(u.uid===ADMIN_UID){const o=ownerDoc();if(o){name=o.name||name;photo=o.photoURL||photo}}
+ $('profName').value=name||'';$('profPhone').value=phone||'';$('profEmail').value=u.email||'';
+ $('profAvatar').src=photo||initialAv(name||u.email);$('profileModal').style.display='flex'};
+$('profPhone').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,10);e.target.value=v.length>6?'('+v.slice(0,3)+') '+v.slice(3,6)+'-'+v.slice(6):v.length>3?'('+v.slice(0,3)+') '+v.slice(3):v.length?'('+v:''});
+window.saveProfile=async function(){
+ const u=auth().currentUser;if(!u)return;const name=$('profName').value.trim(),phone=$('profPhone').value.trim();
+ if(!name){alert('Please enter a display name.');return}
+ st('hk_n',name);st('hk_p',phone);
+ try{await u.updateProfile({displayName:name})}catch(e){}
+ try{await db.collection('users').doc(u.uid).set({uid:u.uid,displayName:name,phone,email:u.email||''},{merge:true})}catch(e){}
+ try{if(u.uid===ADMIN_UID)await db.collection('barbers').doc(OWNER_BARBER_ID).set({name,uid:u.uid,email:(u.email||'').toLowerCase(),active:true},{merge:true})}catch(e){alert('Saved, but could not update the public barber name.')}
+ closeProfile();alert('Profile saved!')};
+$('profPhotoFile').addEventListener('change',async e=>{
+ const f=e.target.files[0],u=auth().currentUser;if(!f||!u)return;
+ try{const owner=u.uid===ADMIN_UID,ref=firebase.storage().ref(owner?'barbers/'+OWNER_BARBER_ID+'/profile_'+Date.now():'users/'+u.uid+'/profile.jpg');
+  const snap=await ref.put(f),url=await snap.ref.getDownloadURL();
+  try{await db.collection('users').doc(u.uid).set({photoURL:url},{merge:true})}catch(_){}
+  if(owner)await db.collection('barbers').doc(OWNER_BARBER_ID).set({photoURL:url,uid:u.uid,active:true},{merge:true});
+  $('profAvatar').src=url}catch(err){alert('Upload failed: '+err.message)}
+ e.target.value=''});
 })();
 </script>
 </body>
