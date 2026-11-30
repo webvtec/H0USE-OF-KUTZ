@@ -114,7 +114,7 @@ h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:600;line-heigh
 label{display:block;margin:14px 0 5px;font-size:13px;color:var(--dim)}label:first-child{margin-top:0}
 input,select,textarea{width:100%;font:inherit;font-size:15px;color:#f3f4f7;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.16);border-radius:2px;padding:11px 12px;color-scheme:dark}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#c8ccd6}select option{background:#17151b}::placeholder{color:#7f8290}
-#bookingMessage{color:var(--dim)}#starRating{font-size:26px;cursor:pointer}#reviewForm{max-width:560px;margin-bottom:26px}#reviewsContainer{max-width:720px}
+#bookingMessage{color:var(--dim)}
 .modal{position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;background:rgba(8,6,12,.78);backdrop-filter:blur(5px)}
 .mbox{position:relative;width:min(92%,420px);max-height:86vh;overflow:auto;padding:24px;border-radius:4px;border:1px solid var(--line);background:#17151b;box-shadow:0 30px 80px rgba(0,0,0,.65)}.mbox.clear{background:none;border:0;padding:0;box-shadow:none;overflow:visible}
 .mbox h3{font-size:28px;text-align:center;margin-bottom:14px}.x{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer}.mbox p{margin:5px 0;color:var(--dim)}.mbox p b{color:#fff;font-weight:600}
@@ -214,7 +214,7 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 .eyebrow{display:flex;align-items:center;gap:16px;font:600 11px 'Barlow';letter-spacing:.42em;text-transform:uppercase;color:#d7dae2;margin-bottom:22px}.eyebrow::before{content:"";width:48px;height:2px;background:var(--accent)}
 .cine::before{background:linear-gradient(180deg,rgba(13,13,15,.72),rgba(13,13,15,.3) 38%,rgba(13,13,15,.96) 94%),radial-gradient(70% 55% at 15% 100%,rgba(217,42,55,.4),transparent 70%)}
 .cine h1{font-weight:500;letter-spacing:-.02em}.cine p{color:#cfd1d9}
-.cmedal,.medal{box-shadow:0 0 0 8px rgba(217,42,55,.16),0 0 0 9px rgba(217,42,55,.5),0 28px 70px rgba(0,0,0,.8)}
+.cmedal,.medal{box-shadow:0 0 0 2px rgba(217,42,55,.16),0 0 0 3px rgba(217,42,55,.5),0 28px 70px rgba(0,0,0,.8)}
 .dock{background:rgba(13,13,15,.82);border-top:1px solid var(--line)}.k{color:var(--accent);letter-spacing:.3em}
 .tick{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);background:#09090b;padding:20px 0}.tick>div{display:inline-block;animation:tk 40s linear infinite;font:500 24px 'Playfair Display',serif;letter-spacing:.2em;text-transform:uppercase;color:#c3c6cf}.tick i{color:var(--accent);font-style:normal;margin:0 30px;font-size:14px}@keyframes tk{to{transform:translateX(-50%)}}
 .sh{flex-direction:column;align-items:center;text-align:center;gap:14px;border:0;margin-bottom:44px}.sh h2{font-weight:500}.sh h2::after{content:"";display:block;width:56px;height:2px;margin:18px auto 0;background:var(--accent)}.sh a{color:#c3c6cf;letter-spacing:.24em;border-bottom:1px solid var(--accent);padding-bottom:3px}.sh a:hover{color:#fff}
@@ -409,10 +409,10 @@ footer{background:linear-gradient(180deg,#0c0c0e,#050506)}
 
 <script>document.documentElement.classList.add("js")</script>
 <header class="top"><a class="brand" onclick="go('homeSection')"><img src="https://res.cloudinary.com/dqqr9udcs/image/upload/v1776902739/IMG-20260422-WA0049_cju7wv.jpg" alt=""><div><span>House of Kutz</span><small>Barbershop</small></div></a>
-<nav class="links" aria-label="Main"><a onclick="jump('sec-services')">Services</a><a onclick="go('gallerySection')">Gallery</a><a onclick="go('reviewsSection')">Reviews</a><a onclick="jump('contact')">Contact</a></nav>
+<nav class="links" aria-label="Main"><a onclick="jump('sec-services')">Services</a><a onclick="go('gallerySection')">Gallery</a><a href="https://share.google/nu63tJF3fMzXJx6D9" target="_blank" rel="noopener">Reviews</a><a onclick="jump('contact')">Contact</a></nav>
 <button class="menu-button" aria-label="Open menu" onclick="toggleMenu()"><span></span><span></span><span></span></button></header>
 <aside class="menu" id="menu" aria-label="Menu">
-<a onclick="go('homeSection')">Home</a><a onclick="go('bookingSection')" style="color:#fff;font-weight:600">Book now</a><a onclick="go('walkInPriceSection')">Price list</a><a onclick="go('gallerySection')">Gallery</a><a onclick="go('reviewsSection')">Reviews</a><a onclick="go('aboutUsSection')">Services</a>
+<a onclick="go('homeSection')">Home</a><a onclick="go('bookingSection')" style="color:#fff;font-weight:600">Book now</a><a onclick="go('walkInPriceSection')">Price list</a><a onclick="go('gallerySection')">Gallery</a><a href="https://share.google/nu63tJF3fMzXJx6D9" target="_blank" rel="noopener">Reviews</a><a onclick="go('aboutUsSection')">Services</a>
 <h4>Hours</h4><p>Mon–Sat: 8:00 AM – 9:00 PM</p><p>Sunday: 11:00 AM – 6:30 PM</p>
 <a class="acct" id="myProfileBtn" style="display:none" onclick="openProfileModal(); closeMenu();">My profile</a><a class="acct" onclick="showUserBookings(); closeMenu();">My bookings</a><a class="acct" onclick="showPaymentInfo(); closeMenu();">Payment info</a><a class="acct admin-button" id="staffMenuBtn" style="display:none" href="dashboard.html">Staff dashboard</a><a class="acct" id="authMenuBtn" onclick="handleAuthButtonClick(); closeMenu();">Log in</a>
 <div style="margin-top:20px"><div style="display:flex; justify-content:center; gap:28px; margin-top:18px;">
@@ -459,7 +459,7 @@ footer{background:linear-gradient(180deg,#0c0c0e,#050506)}
 <div class="cta"><button class="btn btn-red" onclick="showSection('bookingSection')">Book a service</button></div></div></div></div></div>
 
 <div class="sec"><div class="wrap"><div class="sh"><h2>Fresh from the chair</h2><a onclick="showSection('gallerySection')">Full gallery</a></div><div class="mosaic" id="homeGallery"></div></div></div>
-<div class="sec"><div class="wrap"><div class="sh"><h2>What Clients Say</h2><p class="lead" style="margin:0">Straight from our Google Business Profile</p><a onclick="showSection('reviewsSection')">Write a review</a></div><div class="gr" id="homeReviews"></div></div></div>
+<div class="sec"><div class="wrap"><div class="sh"><h2>What Clients Say</h2><p class="lead" style="margin:0">Straight from our Google Business Profile</p><a href="https://share.google/nu63tJF3fMzXJx6D9" target="_blank" rel="noopener">Write a review</a></div><div class="gr" id="homeReviews"></div></div></div>
 
 </section>
 <section class="content-section" id="aboutUsSection"><div class="wrap"><h1 class="page-h">Services</h1><p class="lead">Every kut gets the same care, whoever sits in the chair.</p>
@@ -572,10 +572,7 @@ footer{background:linear-gradient(180deg,#0c0c0e,#050506)}
 
     <button type="submit" class="btn btn-red wide">Confirm booking</button>
   </form><p id="bookingMessage"></p></div></div></div></section>
-<section class="content-section" id="reviewsSection"><div class="wrap"><h1 class="page-h">Client reviews</h1><p class="lead">What clients say about their kutz.</p>
-<div id="reviewPrompt" class="box" style="display:none;margin-bottom:20px">How was your kutz? Leave us a review.</div>
-<form id="reviewForm" class="box"><label for="reviewName">Your name</label><input id="reviewName" placeholder="Your name" required type="text"><label for="reviewComment">Your review</label><textarea id="reviewComment" placeholder="Tell us about your kut" required rows="4"></textarea><label>Rating</label><div id="starRating"><span data-value="1">★</span><span data-value="2">★</span><span data-value="3">★</span><span data-value="4">★</span><span data-value="5">★</span></div><button class="btn btn-red wide" type="submit">Submit review</button></form>
-<p id="reviewSubmitMsg" style="color:#5fd38a"></p><div id="reviewsContainer"></div></div></section>
+
 </main>
 <footer id="contact"><div class="wrap"><div class="foot"><div><h3>House of Kutz</h3><p>Barbershop</p><p><a href="https://maps.app.goo.gl/9EuecBbBwKXjmPAo9" target="_blank" rel="noopener">Pathfinder Plaza, Portmore, Jamaica</a></p></div>
 <div><div class="k">Hours</div><p>Mon–Sat 8:00 AM – 9:00 PM</p><p>Sunday 11:00 AM – 6:30 PM</p><p><a href="tel:+18762086156">+1 (876) 208-6156</a></p></div>
@@ -614,7 +611,6 @@ const firebaseConfig = {
 
   firebase.auth().onAuthStateChanged(user => {
     currentUser = user || null;
-    loadReviews(currentUser);
     updateAuthButton(user);
   });
 
@@ -694,7 +690,6 @@ const firebaseConfig = {
 
     // Section-specific loaders
     if (sectionId === 'gallerySection') loadGallery('galleryDisplay');
-    else if (sectionId === 'reviewsSection') loadReviews(currentUser);
     else if (sectionId === 'walkInPriceSection') renderWalkInSlots();
 
     // Swap background image on the Price List page
@@ -1727,126 +1722,6 @@ const firebaseConfig = {
     document.getElementById('bookingModal').style.display = 'none';
   }
 
-  // ========== REVIEWS ==========
-  let selectedRating = 0;
-
-  document.querySelectorAll('#starRating span').forEach(star => {
-    star.addEventListener('click', () => {
-      selectedRating = parseInt(star.getAttribute('data-value'));
-      document.querySelectorAll('#starRating span').forEach(s => {
-        s.style.color = parseInt(s.getAttribute('data-value')) <= selectedRating ? '#e9b949' : '#4a4752';
-      });
-    });
-  });
-
-  document.getElementById('reviewForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const user = firebase.auth().currentUser;
-    if (!user) {
-      googleSignIn();
-      return;
-    }
-
-    const name = document.getElementById('reviewName').value.trim();
-    const comment = document.getElementById('reviewComment').value.trim();
-    const msg = document.getElementById('reviewSubmitMsg');
-
-    if (!name || !comment || selectedRating === 0) {
-      msg.style.color = "red";
-      msg.textContent = "Please fill all fields and select a star rating.";
-      return;
-    }
-
-    try {
-      await db.collection('reviews').add({ name, comment, rating: selectedRating, timestamp: firebase.firestore.FieldValue.serverTimestamp(), uid: user.uid });
-      msg.style.color = "green";
-      msg.textContent = "Thank you for your review!";
-      document.getElementById('reviewForm').reset();
-      selectedRating = 0;
-      document.querySelectorAll('#starRating span').forEach(s => s.style.color = '#4a4752');
-    } catch (error) {
-      console.error("Error submitting review:", error);
-      msg.style.color = "red";
-      msg.textContent = "Error submitting review.";
-    }
-  });
-
-  function formatReviewTime(timestamp) {
-    if (!timestamp || !timestamp.toDate) return '';
-    const now = new Date();
-    const reviewDate = timestamp.toDate();
-    const diffMs = now - reviewDate;
-    const diffSec = Math.floor(diffMs / 1000);
-    const diffMin = Math.floor(diffSec / 60);
-    const diffHours = Math.floor(diffMin / 60);
-    const diffDays = Math.floor(diffHours / 24);
-    const diffWeeks = Math.floor(diffDays / 7);
-    const diffMonths = Math.floor(diffDays / 30);
-    const diffYears = Math.floor(diffDays / 365);
-    if (diffSec < 60) return "Just now";
-    if (diffMin < 60) return `${diffMin} min${diffMin > 1 ? "s" : ""} ago`;
-    if (diffHours < 24) return `${diffHours} hr${diffHours > 1 ? "s" : ""} ago`;
-    if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? "s" : ""} ago`;
-    if (diffWeeks < 5) return `${diffWeeks} week${diffWeeks > 1 ? "s" : ""} ago`;
-    if (diffMonths < 12) return `${diffMonths} month${diffMonths > 1 ? "s" : ""} ago`;
-    return `${diffYears} year${diffYears > 1 ? "s" : ""} ago`;
-  }
-
-  function loadReviews(user) {
-    const container = document.getElementById('reviewsContainer');
-    container.innerHTML = "<p style='text-align:center;color:#9a9ca8;'>Loading reviews...</p>";
-
-    db.collection('reviews').get().then(snapshot => {
-      if (snapshot.empty) { container.innerHTML = "<p style='text-align:center;color:#9a9ca8;'>No reviews yet.</p>"; return; }
-
-      // Sort client-side by timestamp desc (avoids needing a Firestore composite index)
-      const docs = [];
-      snapshot.forEach(doc => docs.push({ id: doc.id, ...doc.data() }));
-      docs.sort((a, b) => {
-        const ta = a.timestamp && a.timestamp.toDate ? a.timestamp.toDate().getTime() : 0;
-        const tb = b.timestamp && b.timestamp.toDate ? b.timestamp.toDate().getTime() : 0;
-        return tb - ta;
-      });
-
-      container.innerHTML = '';
-      docs.forEach(d => {
-        const isOwner = user && d.uid === user.uid;
-        const dateString = formatReviewTime(d.timestamp);
-        let stars = '';
-        for (let i = 1; i <= 5; i++) {
-          stars += `<span style="color:${i <= d.rating ? '#e9b949' : '#4a4752'};">★</span>`;
-        }
-        container.innerHTML += `
-          <div style="background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.12); padding:18px; margin-bottom:12px; border-radius:16px; border-left:3px solid var(--accent);">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:15px; color:#eceef3;">${esc(d.name)}</strong>
-              <small style="color:#aaa; font-style:italic;">${dateString}</small>
-            </div>
-            <div style="margin:4px 0; font-size:18px;">${stars}</div>
-            <div style="font-size:14px; color:#b8bbc6; line-height:1.5;">${esc(d.comment)}</div>
-            ${isOwner ? `<button onclick="deleteReview('${d.id}')" style="color:red; cursor:pointer; background:none; border:none; font-size:13px; padding:0; margin-top:6px;">Delete</button>` : ''}
-          </div>
-        `;
-      });
-    }).catch(err => {
-      container.innerHTML = "<p style='text-align:center;color:red;'>Failed to load reviews.</p>";
-      console.error("loadReviews error:", err);
-    });
-  }
-
-  function deleteReview(docId) {
-    const user = firebase.auth().currentUser;
-    if (!user) { googleSignIn(); return; }
-    db.collection('reviews').doc(docId).get().then(doc => {
-      if (!doc.exists) { alert("Review not found."); return; }
-      if (doc.data().uid !== user.uid) { alert("You can only delete your own reviews."); return; }
-      db.collection('reviews').doc(docId).delete()
-        .then(() => alert("Review deleted."))
-        .catch(error => alert("Failed to delete: " + error.message));
-    }).catch(error => alert("Error: " + error.message));
-  }
-
   // ========== MY BOOKINGS ==========
   function showUserBookings() {
     const user = firebase.auth().currentUser;
@@ -2052,7 +1927,7 @@ const d=new Date().getDay();document.querySelectorAll('.hrow[data-d]').forEach(r
 (function(){const ad=[['Hot Towel','$500'],['Beard Oil','$500'],['Eyebrow','$500'],['Eyebrow Tinting','$1,200'],['Spray Tint Hair Line','$500'],['Designs','$800'],['Color Hair Only','$800'],['Color Beard Only','$800'],['Color Hair and Beard','$1,500']];
 ['Adult','Teen','Kids'].forEach(g=>{const it=(g==='Kids'?[['Designs','$800']]:ad).map(a=>({name:a[0],price:a[1],isAddon:true}));pricingCardDefs[g+' Scissors Kut']={label:g+' — Scissors Kut ($2,500)',basePrice:2500,html:()=>buildPricingCard(g.toUpperCase()+' — SCISSORS KUT &nbsp;|&nbsp; $2,500 &nbsp;|&nbsp; 30 mins',[{title:'Optional Add-Ons (tick what you want):',items:it}])}})})();
 (function(){const box=document.getElementById('slides');if(!box)return;
-const ids=['photo-1621607512022-6aecc4fed814','photo-1503951914875-452162b0f3f1','photo-1585747860715-2ba37e788b70','photo-1512690459411-b9245aed614b','photo-1517832606299-7ae9b720a186','photo-1519699047748-de8e457a634e','photo-1580618672591-eb180b1a973f','photo-1567894340315-735d7c361db0'];
+const ids=['photo-1599351431613-18ef1fdd27e1','photo-1621605815971-fbc98d665033','photo-1517832606299-7ae9b720a186'];
 const els=[];let cur=-1,done=0;
 function show(n){const o=els[cur],e=els[n];if(o&&o!==e){o.classList.remove('on');o.classList.add('prev');setTimeout(()=>o.classList.remove('prev'),2000)}e.classList.remove('prev');e.classList.add('on');cur=n}
 function add(u){const d=document.createElement('div');d.className='sl';d.style.backgroundImage='url('+u+')';box.appendChild(d);els.push(d);if(els.length===1)show(0)}
